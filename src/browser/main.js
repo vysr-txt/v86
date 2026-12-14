@@ -162,11 +162,7 @@ function onload()
     }
 
     const query_args = new URLSearchParams(location.search);
-    const host = query_args.get("cdn") || (
-    location.hostname === "localhost" || location.hostname === "127.0.0.1"
-        ? "images/"
-        : "//i.copy.sh/"
-    );
+    const host = query_args.get("cdn") || "images/";
 
     // Abandonware OS images are from https://winworldpc.com/library/operating-systems
     const oses = [
