@@ -83,6 +83,11 @@ br { display: none; }
 }
 #vga, #screen {
     flex: 0 0 auto;
+    margin: 0 !important;
+    transform-origin: center center !important;
+}
+#vga {
+    transform: none !important; /* beats v86's inline scale, so only width/height size it */
 }
 
 /* ---------- Loading text ---------- */
@@ -415,7 +420,6 @@ br { display: none; }
             var s = Math.min(cw / vga.width, ch / vga.height);
             vga.style.setProperty("width", Math.floor(vga.width * s) + "px", "important");
             vga.style.setProperty("height", Math.floor(vga.height * s) + "px", "important");
-            vga.style.setProperty("transform", "none", "important");
         }
         var w = screen.scrollWidth, h = screen.scrollHeight;
         if (screen.style.display !== "none" && w && h) {
@@ -423,8 +427,21 @@ br { display: none; }
             screen.style.setProperty("transform", "scale(" + t + ")", "important");
         }
     }
-    setInterval(fit, 250);
+    // Refit the moment v86 touches the canvas or screen styles, then once more after it settles
+    var queued = false;
+    function queueFit() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () { queued = false; fit(); });
+    }
+    var mo = new MutationObserver(queueFit);
+    mo.observe(vga, { attributes: true, attributeFilter: ["style", "width", "height"] });
+    mo.observe(screen, { attributes: true, attributeFilter: ["style"], childList: true });
+    mo.observe(document.getElementById("screen_container"), { attributes: true, attributeFilter: ["style", "class"] });
+    document.addEventListener("click", queueFit, true);
+    setInterval(fit, 500);
     window.addEventListener("resize", fit);
+    fit();
 })();
 </script>
 <script src="v86-receiver.js"></script>
