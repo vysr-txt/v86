@@ -37,7 +37,9 @@ jobs:
         run: npm install
 
       - name: Build xterm.js
-        run: make build/xterm.js
+        run: |
+          mkdir -p build
+          make build/xterm.js
 
       - name: Verify build
         run: |
