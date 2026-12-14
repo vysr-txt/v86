@@ -64,5 +64,5 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           npx wrangler@latest pages deploy dist \
-            --project-name=DEIN_PROJEKTNAME \
+            --project-name=v86 \
             --branch=master
