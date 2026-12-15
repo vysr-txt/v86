@@ -81,8 +81,11 @@ br { display: none; }
     background: #000;
     overflow: hidden;
 }
+html, body, #screen_container { overflow: clip !important; }
 #vga, #screen {
-    flex: 0 0 auto;
+    position: absolute !important;
+    left: 0;
+    top: 0;
     margin: 0 !important;
     transform-origin: center center !important;
 }
@@ -415,16 +418,26 @@ br { display: none; }
     var vga = document.getElementById("vga");
     var screen = document.getElementById("screen");
     function fit() {
-        var cw = window.innerWidth, ch = window.innerHeight;
+        var root = document.documentElement;
+        var cw = root.clientWidth || window.innerWidth;
+        var ch = root.clientHeight || window.innerHeight;
+        var box = document.getElementById("screen_container");
+        box.scrollLeft = 0; box.scrollTop = 0; window.scrollTo(0, 0);
+
         if (vga.style.display !== "none" && vga.width && vga.height) {
             var s = Math.min(cw / vga.width, ch / vga.height);
-            vga.style.setProperty("width", Math.floor(vga.width * s) + "px", "important");
-            vga.style.setProperty("height", Math.floor(vga.height * s) + "px", "important");
+            var vw = Math.floor(vga.width * s), vh = Math.floor(vga.height * s);
+            vga.style.setProperty("width", vw + "px", "important");
+            vga.style.setProperty("height", vh + "px", "important");
+            vga.style.setProperty("left", Math.round((cw - vw) / 2) + "px", "important");
+            vga.style.setProperty("top", Math.round((ch - vh) / 2) + "px", "important");
         }
         var w = screen.scrollWidth, h = screen.scrollHeight;
         if (screen.style.display !== "none" && w && h) {
             var t = Math.min(cw / w, ch / h);
             screen.style.setProperty("transform", "scale(" + t + ")", "important");
+            screen.style.setProperty("left", Math.round((cw - w) / 2) + "px", "important");
+            screen.style.setProperty("top", Math.round((ch - h) / 2) + "px", "important");
         }
     }
     // Refit the moment v86 touches the canvas or screen styles, then once more after it settles
@@ -444,4 +457,3 @@ br { display: none; }
     fit();
 })();
 </script>
-<script src="v86-receiver.js"></script>
